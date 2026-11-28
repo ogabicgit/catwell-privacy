@@ -44,7 +44,7 @@
           internazionali applicabili e alle norme di Google Play.
         </p>
         <div class="meta-row">
-          <span><strong>Ultimo aggiornamento:</strong> 27 Novembre 2026</span>
+          <span><strong>Ultimo aggiornamento:</strong> 28 Novembre 2026</span>
           <span><strong>Package:</strong> <code>com.gabrielo.catwell</code></span>
           <span><strong>Titolare:</strong> Gabriele O. (<a href="mailto:devapp.gabrielo@gmail.com">devapp.gabrielo@gmail.com</a>)</span>
         </div>
@@ -57,21 +57,23 @@
 
       <section class="card">
         <h2>2. Dati trattati e archiviazione</h2>
-        <p>ShareATail è <strong>offline-first</strong>: puoi gestire il diario dei tuoi gatti e cani (i tuoi Tail) localmente senza account. Il backup cloud con Google Sign-In è completamente opzionale.</p>
+        <p>ShareATail è <strong>offline-first</strong>: puoi gestire il diario dei tuoi gatti e cani (i tuoi Tail) localmente senza account. Il backup cloud con Google Sign-In, la Famiglia condivisa e <strong>Tail Sitting</strong> sono completamente opzionali.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Categoria</th><th>Esempi</th><th>Archiviazione</th><th>Obbligatorio?</th></tr></thead>
             <tbody>
-              <tr><td><strong>Account Google</strong></td><td>UID Firebase, email, nome profilo Google.</td><td>Firebase Authentication &amp; Cloud Firestore.</td><td>No (solo se attivi backup/Famiglia).</td></tr>
+              <tr><td><strong>Account Google</strong></td><td>UID Firebase, email, nome profilo Google.</td><td>Firebase Authentication &amp; Cloud Firestore.</td><td>No (solo per backup, Famiglia o Tail Sitting).</td></tr>
               <tr><td><strong>Profili gatti/cani e diario</strong></td><td>Specie (gatto o cane), nome, razza, nascita, peso, microchip, vaccini, visite, cure, note, storie e miniature foto.</td><td>Database locale (Room) e, se accedi con Google, Cloud Firestore.</td><td>Inseriti volontariamente.</td></tr>
-              <tr><td><strong>Impostazioni e veterinario</strong></td><td>Recapito clinica veterinaria, lingua, tema, unità peso, orari notifiche.</td><td>Solo memoria privata del dispositivo (e Famiglia condivisa se aggiungi il contatto veterinario familiare).</td><td>Facoltativi.</td></tr>
+              <tr><td><strong>Impostazioni e veterinari</strong></td><td>Fino a 2 contatti veterinari (con eventuali coordinate della clinica salvata), lingua, tema, unità peso, orari notifiche.</td><td>Memoria privata del dispositivo (e Cloud Firestore/Famiglia se sincronizzi i contatti veterinari).</td><td>Facoltativi.</td></tr>
+              <tr><td><strong>Tail Sitting (affido temporaneo)</strong></td><td>Pass temporanei condivisi tramite codice invito con un sitter scelto: scheda animale, checklist giornaliere, note e miniature foto dei check-in, storico sitter e telefono del proprietario (con consenso GDPR facoltativo per mantenerlo visibile nello storico dopo la riconsegna).</td><td>Cloud Firestore (isolato tra proprietario e sitter autorizzato).</td><td>No (solo se usi Tail Sitting).</td></tr>
+              <tr><td><strong>Posizione in primo piano (GPS)</strong></td><td>Coordinate approssimate o precise del dispositivo rilevate <strong>solo su richiesta esplicita</strong> quando cerchi cliniche veterinarie vicine.</td><td>Elaborate al volo in memoria e inviate via HTTPS alle API pubbliche OpenStreetMap Overpass; <strong>mai tracciate in background né salvate sui nostri server</strong>.</td><td>No (facoltativa, solo su richiesta).</td></tr>
               <tr><td><strong>Foto per funzioni AI</strong></td><td>Immagini di gatti o cani scelte per Scanner Razze AI o AI Story.</td><td>Elaborate su richiesta tramite Google Gemini (Firebase AI Logic o chiave personale).</td><td>No (solo su azione esplicita).</td></tr>
               <tr><td><strong>Chiave API Gemini personale</strong></td><td>Eventuale chiave Google AI Studio inserita dall'utente.</td><td><strong>Solo sul dispositivo</strong>, cifrata con <strong>Android Keystore (AES-256-GCM)</strong>. Mai caricata su Firestore.</td><td>No (facoltativa).</td></tr>
               <tr><td><strong>Integrità e sicurezza</strong></td><td>Token anti-abuso di Firebase App Check / Play Integrity / reCAPTCHA Enterprise.</td><td>Elaborati da Google Firebase per proteggere le API.</td><td>Automatico per funzioni cloud/AI.</td></tr>
             </tbody>
           </table>
         </div>
-        <p><strong>Cosa NON raccogliamo:</strong> nessuna pubblicità, nessun ID pubblicitario (AD_ID), nessuna posizione GPS, nessun accesso alla rubrica, nessuna vendita o cessione dati a terzi.</p>
+        <p><strong>Cosa NON raccogliamo:</strong> nessuna pubblicità, nessun ID pubblicitario (AD_ID), nessun tracciamento della posizione in background, nessuna cronologia spostamenti sui server, nessun accesso alla rubrica, nessuna vendita o cessione dati a terzi per marketing.</p>
       </section>
 
       <section class="card">
@@ -79,20 +81,21 @@
         <p><strong>Scanner Razze AI</strong> e <strong>AI Story</strong> inviano le immagini scelte (dopo pre-filtro locale con Google ML Kit) a <strong>Google Gemini</strong> via Firebase AI Logic o chiave personale dell'utente. Gli output sono informativi/creativi e non medici.</p>
         <ul>
           <li><code>CAMERA</code> (opzionale, runtime): scatto foto del tuo gatto o cane.</li>
-          <li><code>POST_NOTIFICATIONS</code> (opzionale, Android 13+): notifiche vaccini, visite e cure.</li>
-          <li><code>SCHEDULE_EXACT_ALARM</code>: consegna puntuale di promemoria sanitari programmati (con fallback automatico).</li>
-          <li><code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>, <code>INTERNET</code>: ripristino promemoria al riavvio, vibrazione e accesso cloud/AI.</li>
+          <li><code>ACCESS_COARSE_LOCATION</code> e <code>ACCESS_FINE_LOCATION</code> (opzionali, runtime, solo primo piano): individuare le cliniche veterinarie vicine tramite GPS esclusivamente quando avvii la ricerca.</li>
+          <li><code>POST_NOTIFICATIONS</code> (opzionale, Android 13+): notifiche vaccini, visite, cure e promemoria locali Tail Sitting.</li>
+          <li><code>SCHEDULE_EXACT_ALARM</code>: consegna puntuale di promemoria sanitari e cure Tail Sitting programmati (con fallback automatico).</li>
+          <li><code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>, <code>INTERNET</code>: ripristino promemoria al riavvio, vibrazione e accesso cloud/AI/ricerca cliniche.</li>
         </ul>
         <p><strong>Zero permessi broad storage:</strong> la selezione foto usa esclusivamente <em>Android Photo Picker</em>.</p>
       </section>
 
       <section class="card">
         <h2>4. Fornitori terzi e Sicurezza</h2>
-        <p>ShareATail si avvale esclusivamente di <strong>Google LLC / Firebase</strong> (Firebase Authentication, Cloud Firestore, Firebase AI Logic / Gemini API, App Check / Play Integrity / reCAPTCHA Enterprise) come responsabili del trattamento (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>). Trasferimenti extra-UE protetti da Clausole Contrattuali Standard (SCC).</p>
+        <p>ShareATail si avvale di <strong>Google LLC / Firebase</strong> (Firebase Authentication, Cloud Firestore, Firebase AI Logic / Gemini API, App Check / Play Integrity / reCAPTCHA Enterprise) come responsabili del trattamento (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>). Per la sola ricerca su richiesta di veterinari vicini tramite GPS, le coordinate temporanee e il raggio di ricerca (senza dati account) vengono inviati alle API pubbliche di <strong>OpenStreetMap / Overpass</strong> (<a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">osmfoundation.org/wiki/Privacy_Policy</a>). I trasferimenti extra-UE sono protetti da Clausole Contrattuali Standard (SCC).</p>
         <ul>
           <li>Traffico esclusivamente <strong>HTTPS/TLS</strong> (cleartext disabilitato).</li>
           <li>Backup automatico non cifrato Android disabilitato (<code>allowBackup=false</code>); chiave API personale cifrata in Android Keystore.</li>
-          <li>Firestore Security Rules <em>default-deny</em> isolate per UID proprietario o gruppo Famiglia su invito.</li>
+          <li>Firestore Security Rules <em>default-deny</em> isolate per UID proprietario, gruppo Famiglia su invito o pass Tail Sitting temporaneo (con revoca immediata e controllo GDPR sulla visibilità del telefono nello storico).</li>
         </ul>
       </section>
 
@@ -122,7 +125,7 @@
           privacy laws, and Google Play policies.
         </p>
         <div class="meta-row">
-          <span><strong>Last Updated:</strong> November 27, 2026</span>
+          <span><strong>Last Updated:</strong> November 28, 2026</span>
           <span><strong>Package:</strong> <code>com.gabrielo.catwell</code></span>
           <span><strong>Controller:</strong> Gabriele O. (<a href="mailto:devapp.gabrielo@gmail.com">devapp.gabrielo@gmail.com</a>)</span>
         </div>
@@ -135,21 +138,23 @@
 
       <section class="card">
         <h2>2. Data Processed &amp; Storage</h2>
-        <p>ShareATail is <strong>offline-first</strong>: you can use the local cat and dog health diary (your Tails) without signing in. Google Sign-In cloud backup is completely optional.</p>
+        <p>ShareATail is <strong>offline-first</strong>: you can use the local cat and dog health diary (your Tails) without signing in. Google Sign-In cloud backup, Family Sync, and <strong>Tail Sitting</strong> are completely optional.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Category</th><th>Examples</th><th>Storage</th><th>Required?</th></tr></thead>
             <tbody>
-              <tr><td><strong>Google Account</strong></td><td>Firebase UID, email address, Google display name.</td><td>Firebase Authentication &amp; Cloud Firestore.</td><td>No (only for Cloud Backup / Family Sync).</td></tr>
+              <tr><td><strong>Google Account</strong></td><td>Firebase UID, email address, Google display name.</td><td>Firebase Authentication &amp; Cloud Firestore.</td><td>No (only for Cloud Backup, Family Sync, or Tail Sitting).</td></tr>
               <tr><td><strong>Cat &amp; Dog Profiles &amp; Diary</strong></td><td>Species (cat or dog), name, breed, birth date, weight, microchip, vaccines, vet visits, care, notes, stories, photo thumbnails.</td><td>Local device database (Room) and, if signed in, Cloud Firestore.</td><td>User-entered voluntarily.</td></tr>
-              <tr><td><strong>Vet Contact &amp; Settings</strong></td><td>Saved vet clinic info, app language, theme, weight unit, reminder times.</td><td>Private on-device storage (and shared Family group if you add a shared vet contact).</td><td>Optional.</td></tr>
+              <tr><td><strong>Vet Contacts &amp; Settings</strong></td><td>Up to 2 saved vet clinic contacts (including optional clinic coordinates), app language, theme, weight unit, reminder times.</td><td>Private on-device storage (and Cloud Firestore / Family group if synced).</td><td>Optional.</td></tr>
+              <tr><td><strong>Tail Sitting (Temporary Care)</strong></td><td>Invite-code temporary care passes shared with your chosen sitter: pet snapshot, daily checklists, live check-in notes and compressed photos, sitter history, and optional owner phone (with explicit GDPR opt-in to keep or hide your phone in sitter history after handoff).</td><td>Cloud Firestore (scoped strictly to the owner and authorized sitter).</td><td>No (only when using Tail Sitting).</td></tr>
+              <tr><td><strong>Foreground Location (GPS)</strong></td><td>Approximate or precise device coordinates requested <strong>only on explicit user action</strong> to search for nearby veterinary clinics.</td><td>Processed transiently in memory and sent over HTTPS to the public OpenStreetMap Overpass API; <strong>never tracked in the background and never stored on our servers</strong>.</td><td>No (optional, on-demand only).</td></tr>
               <tr><td><strong>AI Feature Photos</strong></td><td>Cat or dog photos chosen by you for AI Breed Scanner or AI Story.</td><td>Processed on demand by Google Gemini (Firebase AI Logic or personal API key).</td><td>No (user-triggered only).</td></tr>
               <tr><td><strong>Personal Gemini API Key</strong></td><td>Optional Google AI Studio key entered in Settings.</td><td><strong>Device-only</strong>, encrypted with <strong>Android Keystore (AES-256-GCM)</strong>. Never uploaded to Firestore.</td><td>No (optional).</td></tr>
               <tr><td><strong>App Integrity &amp; Security</strong></td><td>Anti-abuse attestation tokens via Firebase App Check / Play Integrity / reCAPTCHA Enterprise.</td><td>Processed by Google Firebase to protect cloud/AI endpoints.</td><td>Automatic for Firebase cloud/AI calls.</td></tr>
             </tbody>
           </table>
         </div>
-        <p><strong>What we do NOT collect:</strong> no ads, no Advertising ID (AD_ID), no GPS location, no phone contacts, and no selling or sharing of personal data for marketing.</p>
+        <p><strong>What we do NOT collect:</strong> no ads, no Advertising ID (AD_ID), no background location tracking, no server-side location history, no phone contacts, and no selling or sharing of personal data for marketing.</p>
       </section>
 
       <section class="card">
@@ -157,20 +162,21 @@
         <p><strong>AI Breed Scanner</strong> and <strong>AI Story</strong> send user-selected photos (after on-device Google ML Kit pre-filtering) to <strong>Google Gemini</strong> via Firebase AI Logic or your optional personal API key. AI outputs are informational/creative only.</p>
         <ul>
           <li><code>CAMERA</code> (optional, runtime): capture photos of your cat or dog.</li>
-          <li><code>POST_NOTIFICATIONS</code> (optional, Android 13+): vaccination, vet visit, and care reminders.</li>
-          <li><code>SCHEDULE_EXACT_ALARM</code>: timely delivery of scheduled pet care reminders (with automatic fallback).</li>
-          <li><code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>, <code>INTERNET</code>: restore reminders after reboot, vibration, and cloud/AI access.</li>
+          <li><code>ACCESS_COARSE_LOCATION</code> &amp; <code>ACCESS_FINE_LOCATION</code> (optional, runtime, foreground-only): find nearby veterinary clinics via GPS solely when you trigger a search.</li>
+          <li><code>POST_NOTIFICATIONS</code> (optional, Android 13+): vaccination, vet visit, care, and local Tail Sitting reminders.</li>
+          <li><code>SCHEDULE_EXACT_ALARM</code>: timely delivery of scheduled pet care and Tail Sitting reminders (with automatic fallback).</li>
+          <li><code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>, <code>INTERNET</code>: restore reminders after reboot, vibration, and cloud/AI/nearby-clinic requests.</li>
         </ul>
         <p><strong>Zero broad gallery permissions:</strong> image selection uses the system <em>Android Photo Picker</em> exclusively.</p>
       </section>
 
       <section class="card">
         <h2>4. Third-Party Processors &amp; Security</h2>
-        <p>ShareATail relies exclusively on <strong>Google LLC / Firebase</strong> (Firebase Authentication, Cloud Firestore, Firebase AI Logic / Gemini API, App Check / Play Integrity / reCAPTCHA Enterprise) as processors (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>). International transfers use GDPR Standard Contractual Clauses (SCCs).</p>
+        <p>ShareATail relies on <strong>Google LLC / Firebase</strong> (Firebase Authentication, Cloud Firestore, Firebase AI Logic / Gemini API, App Check / Play Integrity / reCAPTCHA Enterprise) as processors (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>). Solely when you trigger a GPS nearby-vet search, transient coordinates and search radius (with no account identifiers) are queried against the public <strong>OpenStreetMap / Overpass API</strong> (<a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">osmfoundation.org/wiki/Privacy_Policy</a>). International transfers use GDPR Standard Contractual Clauses (SCCs).</p>
         <ul>
           <li>Strict <strong>HTTPS/TLS</strong> encryption in transit (cleartext HTTP blocked).</li>
           <li>Unencrypted Android auto-backup disabled (<code>allowBackup=false</code>); personal API key encrypted with Android Keystore.</li>
-          <li>Default-deny Firestore Security Rules scoped to your UID or invited Family group.</li>
+          <li>Default-deny Firestore Security Rules scoped to your UID, invited Family group, or active Tail Sitting pass (with instant revocation and GDPR opt-in control for phone visibility in sitter history).</li>
         </ul>
       </section>
 
@@ -200,7 +206,7 @@
           internacionales y las políticas de Google Play.
         </p>
         <div class="meta-row">
-          <span><strong>Última actualización:</strong> 27 de noviembre de 2026</span>
+          <span><strong>Última actualización:</strong> 28 de noviembre de 2026</span>
           <span><strong>Paquete:</strong> <code>com.gabrielo.catwell</code></span>
           <span><strong>Responsable:</strong> Gabriele O. (<a href="mailto:devapp.gabrielo@gmail.com">devapp.gabrielo@gmail.com</a>)</span>
         </div>
@@ -213,21 +219,23 @@
 
       <section class="card">
         <h2>2. Datos tratados y almacenamiento</h2>
-        <p>ShareATail funciona primero <strong>sin conexión (offline-first)</strong>: puedes usar el diario local para tus gatos y perros (tus Tails) sin cuenta. El inicio de sesión con Google y la copia en la nube son totalmente opcionales.</p>
+        <p>ShareATail funciona primero <strong>sin conexión (offline-first)</strong>: puedes usar el diario local para tus gatos y perros (tus Tails) sin cuenta. El inicio de sesión con Google, la copia en la nube, la Familia y <strong>Tail Sitting</strong> son totalmente opcionales.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Categoría</th><th>Ejemplos</th><th>Almacenamiento</th><th>¿Obligatorio?</th></tr></thead>
             <tbody>
-              <tr><td><strong>Cuenta de Google</strong></td><td>UID de Firebase, correo electrónico, nombre visible.</td><td>Firebase Authentication y Cloud Firestore.</td><td>No (solo para copia cloud / Familia).</td></tr>
+              <tr><td><strong>Cuenta de Google</strong></td><td>UID de Firebase, correo electrónico, nombre visible.</td><td>Firebase Authentication y Cloud Firestore.</td><td>No (solo para copia cloud, Familia o Tail Sitting).</td></tr>
               <tr><td><strong>Perfiles de gatos/perros y diario</strong></td><td>Especie (gato o perro), nombre, raza, fecha de nacimiento, peso, microchip, vacunas, visitas, cuidados, notas, historias y miniaturas.</td><td>Base local (Room) y, si inicias sesión, Cloud Firestore.</td><td>Introducidos voluntariamente.</td></tr>
-              <tr><td><strong>Veterinario y ajustes</strong></td><td>Teléfono/clínica veterinaria, idioma, tema, unidad de peso, horarios de avisos.</td><td>Almacenamiento privado del dispositivo (y grupo Familiar si añades un veterinario compartido).</td><td>Opcional.</td></tr>
+              <tr><td><strong>Veterinarios y ajustes</strong></td><td>Hasta 2 contactos veterinarios (con coordenadas opcionales de la clínica), idioma, tema, unidad de peso, horarios de avisos.</td><td>Almacenamiento privado del dispositivo (y Cloud Firestore/Familia si se sincronizan).</td><td>Opcional.</td></tr>
+              <tr><td><strong>Tail Sitting (cuidado temporal)</strong></td><td>Pases temporales compartidos con código de invitación con el cuidador elegido: ficha del animal, listas de cuidados, notas y miniaturas de check-in, historial del cuidador y teléfono del propietario (con consentimiento RGPD opcional para mantenerlo visible en el historial tras la entrega).</td><td>Cloud Firestore (restringido al propietario y al cuidador autorizado).</td><td>No (solo al usar Tail Sitting).</td></tr>
+              <tr><td><strong>Ubicación en primer plano (GPS)</strong></td><td>Coordenadas aproximadas o precisas del dispositivo solicitadas <strong>solo bajo acción explícita</strong> para buscar clínicas veterinarias cercanas.</td><td>Procesadas temporalmente y enviadas por HTTPS a la API pública OpenStreetMap Overpass; <strong>nunca se rastrean en segundo plano ni se guardan en nuestros servidores</strong>.</td><td>No (opcional, solo bajo demanda).</td></tr>
               <tr><td><strong>Fotos para funciones IA</strong></td><td>Imágenes de gatos o perros elegidas para Escáner de Razas IA o AI Story.</td><td>Procesadas bajo demanda por Google Gemini (Firebase AI Logic o clave personal).</td><td>No (solo a petición explícita).</td></tr>
               <tr><td><strong>Clave API Gemini personal</strong></td><td>Clave opcional de Google AI Studio introducida en Ajustes.</td><td><strong>Solo local</strong>, cifrada con <strong>Android Keystore (AES-256-GCM)</strong>. Nunca se sube a Firestore.</td><td>No (opcional).</td></tr>
               <tr><td><strong>Seguridad e integridad</strong></td><td>Tokens antiabuso de Firebase App Check / Play Integrity / reCAPTCHA Enterprise.</td><td>Procesados por Google Firebase para proteger los servicios.</td><td>Automático al usar funciones Firebase.</td></tr>
             </tbody>
           </table>
         </div>
-        <p><strong>Qué NO recopilamos:</strong> sin anuncios, sin ID de publicidad (AD_ID), sin ubicación GPS, sin acceso a contactos y sin venta ni cesión de datos para marketing.</p>
+        <p><strong>Qué NO recopilamos:</strong> sin anuncios, sin ID de publicidad (AD_ID), sin rastreo de ubicación en segundo plano, sin historial de ubicación en servidores, sin acceso a contactos y sin venta ni cesión de datos para marketing.</p>
       </section>
 
       <section class="card">
@@ -235,20 +243,21 @@
         <p>El <strong>Escáner de Razas IA</strong> y <strong>AI Story</strong> envían las fotos elegidas (tras un prefiltro local con Google ML Kit) a <strong>Google Gemini</strong> mediante Firebase AI Logic o tu clave personal opcional. Los resultados son solo informativos y creativos.</p>
         <ul>
           <li><code>CAMERA</code> (opcional): tomar fotos de tu gato o perro.</li>
-          <li><code>POST_NOTIFICATIONS</code> (opcional, Android 13+): recordatorios de vacunas, citas y cuidados.</li>
-          <li><code>SCHEDULE_EXACT_ALARM</code>: entrega puntual de recordatorios sanitarios programados (con alternativa automática).</li>
-          <li><code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>, <code>INTERNET</code>: restaurar avisos tras reiniciar, vibración y sincronización/IA.</li>
+          <li><code>ACCESS_COARSE_LOCATION</code> y <code>ACCESS_FINE_LOCATION</code> (opcionales, solo en primer plano): localizar clínicas veterinarias cercanas por GPS únicamente cuando inicias la búsqueda.</li>
+          <li><code>POST_NOTIFICATIONS</code> (opcional, Android 13+): recordatorios de vacunas, citas, cuidados y avisos locales de Tail Sitting.</li>
+          <li><code>SCHEDULE_EXACT_ALARM</code>: entrega puntual de recordatorios sanitarios y de Tail Sitting programados (con alternativa automática).</li>
+          <li><code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>, <code>INTERNET</code>: restaurar avisos tras reiniciar, vibración y sincronización/IA/búsqueda de clínicas.</li>
         </ul>
         <p><strong>Sin permisos amplios de almacenamiento:</strong> las imágenes se seleccionan exclusivamente mediante <em>Android Photo Picker</em>.</p>
       </section>
 
       <section class="card">
         <h2>4. Proveedores externos y Seguridad</h2>
-        <p>ShareATail utiliza únicamente servicios de <strong>Google LLC / Firebase</strong> (Authentication, Firestore, AI Logic / Gemini API, App Check / Play Integrity / reCAPTCHA Enterprise) como encargados del tratamiento (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>), con Cláusulas Contractuales Tipo (SCC) para transferencias internacionales.</p>
+        <p>ShareATail utiliza servicios de <strong>Google LLC / Firebase</strong> (Authentication, Firestore, AI Logic / Gemini API, App Check / Play Integrity / reCAPTCHA Enterprise) como encargados del tratamiento (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>). Únicamente al buscar veterinarios cercanos por GPS, se consultan las coordenadas temporales y el radio (sin identificadores de cuenta) en la API pública de <strong>OpenStreetMap / Overpass</strong> (<a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">osmfoundation.org/wiki/Privacy_Policy</a>), con Cláusulas Contractuales Tipo (SCC) para transferencias internacionales.</p>
         <ul>
           <li>Tráfico 100% <strong>HTTPS/TLS</strong> (HTTP sin cifrar bloqueado).</li>
           <li>Copia automática sin cifrar desactivada (<code>allowBackup=false</code>) y clave personal cifrada en Android Keystore.</li>
-          <li>Reglas de seguridad Firestore <em>default-deny</em> aisladas por UID o grupo Familiar invitado.</li>
+          <li>Reglas de seguridad Firestore <em>default-deny</em> aisladas por UID, grupo Familiar invitado o pase activo de Tail Sitting (con revocación inmediata y control RGPD del teléfono en el historial).</li>
         </ul>
       </section>
 
@@ -275,7 +284,7 @@
           aux lois internationales et aux règles de Google Play.
         </p>
         <div class="meta-row">
-          <span><strong>Dernière mise à jour :</strong> 27 novembre 2026</span>
+          <span><strong>Dernière mise à jour :</strong> 28 novembre 2026</span>
           <span><strong>Package :</strong> <code>com.gabrielo.catwell</code></span>
           <span><strong>Responsable :</strong> Gabriele O. (<a href="mailto:devapp.gabrielo@gmail.com">devapp.gabrielo@gmail.com</a>)</span>
         </div>
@@ -288,21 +297,23 @@
 
       <section class="card">
         <h2>2. Données traitées et stockage</h2>
-        <p>ShareATail fonctionne d'abord <strong>hors ligne (offline-first)</strong> : vous pouvez tenir le carnet de santé local de vos chats et chiens (vos Tails) sans compte. La connexion Google et la sauvegarde cloud sont entièrement facultatives.</p>
+        <p>ShareATail fonctionne d'abord <strong>hors ligne (offline-first)</strong> : vous pouvez tenir le carnet de santé local de vos chats et chiens (vos Tails) sans compte. La connexion Google, la sauvegarde cloud, la Famille et <strong>Tail Sitting</strong> sont entièrement facultatifs.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Catégorie</th><th>Exemples</th><th>Stockage</th><th>Obligatoire ?</th></tr></thead>
             <tbody>
-              <tr><td><strong>Compte Google</strong></td><td>UID Firebase, adresse e-mail, nom affiché.</td><td>Firebase Authentication &amp; Cloud Firestore.</td><td>Non (uniquement pour cloud / Famille).</td></tr>
+              <tr><td><strong>Compte Google</strong></td><td>UID Firebase, adresse e-mail, nom affiché.</td><td>Firebase Authentication &amp; Cloud Firestore.</td><td>Non (uniquement pour cloud, Famille ou Tail Sitting).</td></tr>
               <tr><td><strong>Profils chats/chiens et carnet</strong></td><td>Espèce (chat ou chien), nom, race, naissance, poids, puce, vaccins, visites, soins, notes, histoires et vignettes photo.</td><td>Base locale (Room) et, si connecté, Cloud Firestore.</td><td>Saisis volontairement.</td></tr>
-              <tr><td><strong>Vétérinaire et réglages</strong></td><td>Coordonnées de la clinique, langue, thème, unité de poids, rappels.</td><td>Stockage privé de l'appareil (et groupe Famille si partagé).</td><td>Facultatif.</td></tr>
+              <tr><td><strong>Vétérinaires et réglages</strong></td><td>Jusqu'à 2 contacts vétérinaires (avec coordonnées optionnelles de la clinique), langue, thème, unité de poids, rappels.</td><td>Stockage privé de l'appareil (et Cloud Firestore/Famille si synchronisés).</td><td>Facultatif.</td></tr>
+              <tr><td><strong>Tail Sitting (garde temporaire)</strong></td><td>Pass temporaires partagés par code d'invitation avec un gardien choisi : fiche animal, checklists quotidiennes, notes et vignettes photo des check-in, historique du gardien et téléphone du propriétaire (avec accord RGPD optionnel pour le garder visible dans l'historique après restitution).</td><td>Cloud Firestore (strictement isolé entre le propriétaire et le gardien autorisé).</td><td>Non (uniquement avec Tail Sitting).</td></tr>
+              <tr><td><strong>Localisation au premier plan (GPS)</strong></td><td>Coordonnées approximatives ou précises demandées <strong>uniquement sur action explicite</strong> pour rechercher des cliniques vétérinaires à proximité.</td><td>Traitées de manière éphémère et envoyées en HTTPS à l'API publique OpenStreetMap Overpass ; <strong>jamais suivies en arrière-plan ni enregistrées sur nos serveurs</strong>.</td><td>Non (facultative, à la demande).</td></tr>
               <tr><td><strong>Photos pour l'IA</strong></td><td>Photos de chats ou chiens sélectionnées pour le Scanner de Races IA ou AI Story.</td><td>Traitées à la demande par Google Gemini (Firebase AI Logic ou clé personnelle).</td><td>Non (sur action explicite).</td></tr>
               <tr><td><strong>Clé API Gemini personnelle</strong></td><td>Clé Google AI Studio facultative saisie dans les Paramètres.</td><td><strong>Uniquement locale</strong>, chiffrée via <strong>Android Keystore (AES-256-GCM)</strong>. Jamais envoyée sur Firestore.</td><td>Non (facultative).</td></tr>
               <tr><td><strong>Sécurité et intégrité</strong></td><td>Jetons anti-abus Firebase App Check / Play Integrity / reCAPTCHA Enterprise.</td><td>Traités par Google Firebase pour sécuriser les services.</td><td>Automatique pour les appels Firebase.</td></tr>
             </tbody>
           </table>
         </div>
-        <p><strong>Ce que nous NE collectons PAS :</strong> aucune publicité, aucun identifiant publicitaire (AD_ID), aucune localisation GPS, aucun accès aux contacts et aucune vente ni partage commercial des données.</p>
+        <p><strong>Ce que nous NE collectons PAS :</strong> aucune publicité, aucun identifiant publicitaire (AD_ID), aucun suivi de localisation en arrière-plan, aucun historique de position sur nos serveurs, aucun accès aux contacts et aucune vente ni partage commercial des données.</p>
       </section>
 
       <section class="card">
@@ -310,20 +321,21 @@
         <p>Le <strong>Scanner de Races IA</strong> et <strong>AI Story</strong> transmettent les images choisies (après pré-filtrage local Google ML Kit) à <strong>Google Gemini</strong> via Firebase AI Logic ou votre clé personnelle facultative. Les résultats sont purement informatifs et créatifs.</p>
         <ul>
           <li><code>CAMERA</code> (facultative) : prendre des photos de votre chat ou chien.</li>
-          <li><code>POST_NOTIFICATIONS</code> (facultative, Android 13+) : rappels de vaccins, rendez-vous et soins.</li>
-          <li><code>SCHEDULE_EXACT_ALARM</code> : envoi ponctuel des rappels de santé programmés (avec solution de repli automatique).</li>
-          <li><code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>, <code>INTERNET</code> : restauration des rappels après redémarrage, vibration et accès cloud/IA.</li>
+          <li><code>ACCESS_COARSE_LOCATION</code> et <code>ACCESS_FINE_LOCATION</code> (facultatives, premier plan uniquement) : trouver les cliniques vétérinaires proches par GPS uniquement lorsque vous lancez la recherche.</li>
+          <li><code>POST_NOTIFICATIONS</code> (facultative, Android 13+) : rappels de vaccins, rendez-vous, soins et rappels locaux Tail Sitting.</li>
+          <li><code>SCHEDULE_EXACT_ALARM</code> : envoi ponctuel des rappels de santé et Tail Sitting programmés (avec solution de repli automatique).</li>
+          <li><code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>, <code>INTERNET</code> : restauration des rappels après redémarrage, vibration et accès cloud/IA/recherche vétérinaire.</li>
         </ul>
         <p><strong>Aucune autorisation large d'accès à la galerie :</strong> la sélection utilise exclusivement le sélecteur système <em>Android Photo Picker</em>.</p>
       </section>
 
       <section class="card">
         <h2>4. Sous-traitants et Sécurité</h2>
-        <p>ShareATail utilise uniquement <strong>Google LLC / Firebase</strong> (Authentication, Firestore, AI Logic / Gemini API, App Check / Play Integrity / reCAPTCHA Enterprise) en tant que sous-traitant (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>), avec Clauses Contractuelles Types (CCT) pour les transferts hors EEE.</p>
+        <p>ShareATail utilise <strong>Google LLC / Firebase</strong> (Authentication, Firestore, AI Logic / Gemini API, App Check / Play Integrity / reCAPTCHA Enterprise) en tant que sous-traitant (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>). Uniquement lors d'une recherche GPS de vétérinaires proches, des coordonnées temporaires et un rayon (sans identifiant de compte) sont transmis à l'API publique <strong>OpenStreetMap / Overpass</strong> (<a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">osmfoundation.org/wiki/Privacy_Policy</a>), avec Clauses Contractuelles Types (CCT) pour les transferts hors EEE.</p>
         <ul>
           <li>Communications strictement en <strong>HTTPS/TLS</strong> (HTTP en clair bloqué).</li>
           <li>Sauvegarde automatique non chiffrée désactivée (<code>allowBackup=false</code>) ; clé API personnelle chiffrée via Android Keystore.</li>
-          <li>Règles de sécurité Firestore <em>default-deny</em> isolées par UID ou groupe Famille sur invitation.</li>
+          <li>Règles de sécurité Firestore <em>default-deny</em> isolées par UID, groupe Famille sur invitation ou pass Tail Sitting actif (avec révocation immédiate et contrôle RGPD du téléphone dans l'historique).</li>
         </ul>
       </section>
 
@@ -350,7 +362,7 @@
           Google-Play-Richtlinien verarbeitet und schützt.
         </p>
         <div class="meta-row">
-          <span><strong>Stand:</strong> 27. November 2026</span>
+          <span><strong>Stand:</strong> 28. November 2026</span>
           <span><strong>Paket:</strong> <code>com.gabrielo.catwell</code></span>
           <span><strong>Verantwortlicher:</strong> Gabriele O. (<a href="mailto:devapp.gabrielo@gmail.com">devapp.gabrielo@gmail.com</a>)</span>
         </div>
@@ -363,21 +375,23 @@
 
       <section class="card">
         <h2>2. Verarbeitete Daten und Speicherung</h2>
-        <p>ShareATail arbeitet <strong>offline-first</strong>: Das lokale Gesundheitstagebuch für deine Katzen und Hunde (deine Tails) funktioniert ohne Konto. Google Sign-In und Cloud-Backup sind vollständig optional.</p>
+        <p>ShareATail arbeitet <strong>offline-first</strong>: Das lokale Gesundheitstagebuch für deine Katzen und Hunde (deine Tails) funktioniert ohne Konto. Google Sign-In, Cloud-Backup, Familie und <strong>Tail Sitting</strong> sind vollständig optional.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Kategorie</th><th>Beispiele</th><th>Speicherort</th><th>Erforderlich?</th></tr></thead>
             <tbody>
-              <tr><td><strong>Google-Konto</strong></td><td>Firebase-UID, E-Mail-Adresse, Anzeigename.</td><td>Firebase Authentication &amp; Cloud Firestore.</td><td>Nein (nur für Cloud-Backup / Familie).</td></tr>
+              <tr><td><strong>Google-Konto</strong></td><td>Firebase-UID, E-Mail-Adresse, Anzeigename.</td><td>Firebase Authentication &amp; Cloud Firestore.</td><td>Nein (nur für Cloud-Backup, Familie oder Tail Sitting).</td></tr>
               <tr><td><strong>Katzen- &amp; Hundeprofile / Tagebuch</strong></td><td>Tierart (Katze oder Hund), Name, Rasse, Geburtsdatum, Gewicht, Mikrochip, Impfungen, Besuche, Pflege, Notizen, Geschichten, Vorschaubilder.</td><td>Lokale Datenbank (Room) und bei Anmeldung Cloud Firestore.</td><td>Freiwillige Eingabe.</td></tr>
-              <tr><td><strong>Tierarzt &amp; Einstellungen</strong></td><td>Tierarztkontakt, App-Sprache, Design, Gewichtseinheit, Erinnerungszeiten.</td><td>Privater Gerätespeicher (und Familiengruppe, sofern geteilt).</td><td>Optional.</td></tr>
+              <tr><td><strong>Tierärzte &amp; Einstellungen</strong></td><td>Bis zu 2 Tierarztkontakte (inkl. optionaler Praxiskoordinaten), App-Sprache, Design, Gewichtseinheit, Erinnerungszeiten.</td><td>Privater Gerätespeicher (und Cloud Firestore/Familie bei Synchronisierung).</td><td>Optional.</td></tr>
+              <tr><td><strong>Tail Sitting (vorübergehende Betreuung)</strong></td><td>Per Einladungscode geteilte Betreuungspässe mit einem gewählten Sitter: Tierprofil, tägliche Checklisten, Check-in-Notizen und komprimierte Fotos, Sitter-Verlauf sowie optionale Halter-Telefonnummer (mit explizitem DSGVO-Opt-in für Sichtbarkeit im Verlauf nach Rückgabe).</td><td>Cloud Firestore (strikt auf Halter und autorisierten Sitter beschränkt).</td><td>Nein (nur bei Nutzung von Tail Sitting).</td></tr>
+              <tr><td><strong>Vordergrund-Standort (GPS)</strong></td><td>Ungefähre oder genaue Gerätekoordinaten, die <strong>nur auf ausdrückliche Nutzeraktion</strong> zur Suche nach nahegelegenen Tierarztpraxen abgefragt werden.</td><td>Flüchtig verarbeitet und per HTTPS an die öffentliche OpenStreetMap-Overpass-API gesendet; <strong>kein Hintergrund-Tracking und keine Speicherung auf unseren Servern</strong>.</td><td>Nein (optional, nur auf Anfrage).</td></tr>
               <tr><td><strong>Fotos für KI-Funktionen</strong></td><td>Vom Nutzer gewählte Katzen- oder Hundefotos für KI-Rassenscanner oder AI Story.</td><td>Bedarfsweise Verarbeitung über Google Gemini (Firebase AI Logic oder eigener Schlüssel).</td><td>Nein (nur auf Nutzeraktion).</td></tr>
               <tr><td><strong>Eigener Gemini-API-Schlüssel</strong></td><td>Optionaler Google-AI-Studio-Schlüssel in den Einstellungen.</td><td><strong>Nur lokal</strong>, verschlüsselt mit <strong>Android Keystore (AES-256-GCM)</strong>. Nie in Firestore gespeichert.</td><td>Nein (optional).</td></tr>
               <tr><td><strong>Sicherheit &amp; Integrität</strong></td><td>Missbrauchsschutz-Tokens via Firebase App Check / Play Integrity / reCAPTCHA Enterprise.</td><td>Verarbeitet durch Google Firebase zum Schutz der APIs.</td><td>Automatisch bei Firebase-Nutzung.</td></tr>
             </tbody>
           </table>
         </div>
-        <p><strong>Was wir NICHT erheben:</strong> keine Werbung, keine Werbe-ID (AD_ID), keinen GPS-Standort, keinen Zugriff auf Kontakte und keinen Verkauf oder Weitergabe von Daten zu Werbezwecken.</p>
+        <p><strong>Was wir NICHT erheben:</strong> keine Werbung, keine Werbe-ID (AD_ID), kein Hintergrund-Standorttracking, keinen Standortverlauf auf unseren Servern, keinen Zugriff auf Kontakte und keinen Verkauf oder Weitergabe von Daten zu Werbezwecken.</p>
       </section>
 
       <section class="card">
@@ -385,20 +399,21 @@
         <p><strong>KI-Rassenscanner</strong> und <strong>AI Story</strong> senden ausgewählte Fotos (nach lokaler Vorprüfung via Google ML Kit) an <strong>Google Gemini</strong> über Firebase AI Logic oder deinen optionalen eigenen API-Schlüssel. Ergebnisse dienen ausschließlich Informations- und Unterhaltungszwecken.</p>
         <ul>
           <li><code>CAMERA</code> (optional): Fotos von Katze oder Hund aufnehmen.</li>
-          <li><code>POST_NOTIFICATIONS</code> (optional, Android 13+): Impf-, Termin- und Pflegeerinnerungen.</li>
-          <li><code>SCHEDULE_EXACT_ALARM</code>: pünktliche Zustellung geplanter Gesundheitserinnerungen (mit automatischem Fallback).</li>
-          <li><code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>, <code>INTERNET</code>: Wiederherstellung nach Neustart, Vibration und Cloud-/KI-Zugriff.</li>
+          <li><code>ACCESS_COARSE_LOCATION</code> und <code>ACCESS_FINE_LOCATION</code> (optional, nur Vordergrund): nahegelegene Tierarztpraxen per GPS suchen, ausschließlich wenn du die Suche startest.</li>
+          <li><code>POST_NOTIFICATIONS</code> (optional, Android 13+): Impf-, Termin-, Pflege- und lokale Tail-Sitting-Erinnerungen.</li>
+          <li><code>SCHEDULE_EXACT_ALARM</code>: pünktliche Zustellung geplanter Gesundheits- und Tail-Sitting-Erinnerungen (mit automatischem Fallback).</li>
+          <li><code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>, <code>INTERNET</code>: Wiederherstellung nach Neustart, Vibration sowie Cloud-/KI-/Praxissuche.</li>
         </ul>
         <p><strong>Keine umfassenden Galerie-Berechtigungen:</strong> Bilder werden ausschließlich über den <em>Android Photo Picker</em> gewählt.</p>
       </section>
 
       <section class="card">
         <h2>4. Auftragsverarbeiter und Sicherheit</h2>
-        <p>ShareATail nutzt ausschließlich Dienste von <strong>Google LLC / Firebase</strong> (Authentication, Firestore, AI Logic / Gemini API, App Check / Play Integrity / reCAPTCHA Enterprise) als Auftragsverarbeiter (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>). Internationale Übermittlungen erfolgen auf Basis von EU-Standardvertragsklauseln (SCC).</p>
+        <p>ShareATail nutzt Dienste von <strong>Google LLC / Firebase</strong> (Authentication, Firestore, AI Logic / Gemini API, App Check / Play Integrity / reCAPTCHA Enterprise) als Auftragsverarbeiter (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>). Ausschließlich bei einer GPS-Tierarztsuche werden flüchtige Koordinaten und Suchradius (ohne Kontodaten) an die öffentliche <strong>OpenStreetMap / Overpass API</strong> übermittelt (<a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">osmfoundation.org/wiki/Privacy_Policy</a>). Internationale Übermittlungen erfolgen auf Basis von EU-Standardvertragsklauseln (SCC).</p>
         <ul>
           <li>Ausschließlich <strong>HTTPS/TLS</strong>-Übertragung (Klartext-HTTP blockiert).</li>
           <li>Unverschlüsseltes Android-Auto-Backup deaktiviert (<code>allowBackup=false</code>); eigener API-Schlüssel per Android Keystore verschlüsselt.</li>
-          <li><em>Default-Deny</em>-Firestore-Sicherheitsregeln, isoliert pro UID oder eingeladener Familiengruppe.</li>
+          <li><em>Default-Deny</em>-Firestore-Sicherheitsregeln, isoliert pro UID, eingeladener Familiengruppe oder aktivem Tail-Sitting-Pass (mit sofortigem Widerruf und DSGVO-Kontrolle für die Telefonnummer im Verlauf).</li>
         </ul>
       </section>
 
@@ -425,7 +440,7 @@
           GDPR, legislația internațională și politicile Google Play.
         </p>
         <div class="meta-row">
-          <span><strong>Ultima actualizare:</strong> 27 Noiembrie 2026</span>
+          <span><strong>Ultima actualizare:</strong> 28 Noiembrie 2026</span>
           <span><strong>Pachet:</strong> <code>com.gabrielo.catwell</code></span>
           <span><strong>Operator:</strong> Gabriele O. (<a href="mailto:devapp.gabrielo@gmail.com">devapp.gabrielo@gmail.com</a>)</span>
         </div>
@@ -438,21 +453,23 @@
 
       <section class="card">
         <h2>2. Datele prelucrate și stocarea</h2>
-        <p>ShareATail are o arhitectură <strong>offline-first</strong>: poți folosi jurnalul local pentru pisicile și câinii tăi (Tails) fără cont. Autentificarea cu Google și backup-ul în cloud sunt complet opționale.</p>
+        <p>ShareATail are o arhitectură <strong>offline-first</strong>: poți folosi jurnalul local pentru pisicile și câinii tăi (Tails) fără cont. Autentificarea cu Google, backup-ul în cloud, Familia și <strong>Tail Sitting</strong> sunt complet opționale.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Categorie</th><th>Exemple</th><th>Stocare</th><th>Obligatoriu?</th></tr></thead>
             <tbody>
-              <tr><td><strong>Cont Google</strong></td><td>UID Firebase, adresă email, nume afișat.</td><td>Firebase Authentication și Cloud Firestore.</td><td>Nu (doar pentru Backup Cloud / Familie).</td></tr>
+              <tr><td><strong>Cont Google</strong></td><td>UID Firebase, adresă email, nume afișat.</td><td>Firebase Authentication și Cloud Firestore.</td><td>Nu (doar pentru Backup Cloud, Familie sau Tail Sitting).</td></tr>
               <tr><td><strong>Profile pisici/câini și jurnal</strong></td><td>Specie (pisică sau câine), nume, rasă, data nașterii, greutate, microcip, vaccinuri, vizite, îngrijire, note, povești și miniaturi foto.</td><td>Bază locală (Room) și, dacă ești conectat, Cloud Firestore.</td><td>Introduse voluntar.</td></tr>
-              <tr><td><strong>Veterinar și setări</strong></td><td>Date clinică veterinară, limbă, temă, unitate greutate, ore notificări.</td><td>Stocare privată pe dispozitiv (și grupul de Familie, dacă este partajat).</td><td>Opțional.</td></tr>
+              <tr><td><strong>Veterinari și setări</strong></td><td>Până la 2 contacte veterinare (cu coordonate opționale ale clinicii), limbă, temă, unitate greutate, ore notificări.</td><td>Stocare privată pe dispozitiv (și Cloud Firestore/Familie dacă sincronizezi).</td><td>Opțional.</td></tr>
+              <tr><td><strong>Tail Sitting (îngrijire temporară)</strong></td><td>Permise temporare partajate prin cod de invitație cu un sitter ales: fișa animalului, liste zilnice, note și miniaturi foto de check-in, istoric sitter și telefonul proprietarului (cu consimțământ GDPR opțional pentru păstrarea vizibilității în istoric după predare).</td><td>Cloud Firestore (izolat strict între proprietar și sitter-ul autorizat).</td><td>Nu (doar la utilizarea Tail Sitting).</td></tr>
+              <tr><td><strong>Locație în prim-plan (GPS)</strong></td><td>Coordonate aproximative sau precise ale dispozitivului solicitate <strong>doar la acțiunea explicită a utilizatorului</strong> pentru a căuta clinici veterinare apropiate.</td><td>Procesate temporar și trimise prin HTTPS către API-ul public OpenStreetMap Overpass; <strong>nu sunt urmărite în fundal și nu sunt stocate pe serverele noastre</strong>.</td><td>Nu (opțională, doar la cerere).</td></tr>
               <tr><td><strong>Fotografii pentru AI</strong></td><td>Imagini cu pisici sau câini alese pentru Scanner Rase AI sau AI Story.</td><td>Procesate la cerere prin Google Gemini (Firebase AI Logic sau cheie personală).</td><td>Nu (doar la acțiunea utilizatorului).</td></tr>
               <tr><td><strong>Cheie API Gemini personală</strong></td><td>Cheie opțională Google AI Studio introdusă în Setări.</td><td><strong>Doar local</strong>, criptată cu <strong>Android Keystore (AES-256-GCM)</strong>. Nu se încarcă niciodată în Firestore.</td><td>Nu (opțională).</td></tr>
               <tr><td><strong>Securitate și integritate</strong></td><td>Token-uri anti-abuz Firebase App Check / Play Integrity / reCAPTCHA Enterprise.</td><td>Procesate de Google Firebase pentru protecția API-urilor.</td><td>Automat la utilizarea serviciilor Firebase.</td></tr>
             </tbody>
           </table>
         </div>
-        <p><strong>Ce NU colectăm:</strong> fără reclame, fără ID publicitar (AD_ID), fără locație GPS, fără acces la contacte și fără vânzarea sau partajarea datelor pentru marketing.</p>
+        <p><strong>Ce NU colectăm:</strong> fără reclame, fără ID publicitar (AD_ID), fără urmărire a locației în fundal, fără istoric de locație pe servere, fără acces la contacte și fără vânzarea sau partajarea datelor pentru marketing.</p>
       </section>
 
       <section class="card">
@@ -460,20 +477,21 @@
         <p><strong>Scanner Rase AI</strong> și <strong>AI Story</strong> trimit imaginile selectate (după pre-filtrare locală cu Google ML Kit) către <strong>Google Gemini</strong> prin Firebase AI Logic sau cheia ta personală opțională. Rezultatele au doar scop informativ și creativ.</p>
         <ul>
           <li><code>CAMERA</code> (opțională): realizarea de fotografii pisicii sau câinelui tău.</li>
-          <li><code>POST_NOTIFICATIONS</code> (opțională, Android 13+): notificări pentru vaccinuri, vizite și îngrijire.</li>
-          <li><code>SCHEDULE_EXACT_ALARM</code>: livrarea la timp a memento-urilor medicale programate (cu fallback automat).</li>
-          <li><code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>, <code>INTERNET</code>: restaurare notificări la repornire, vibrație și acces cloud/AI.</li>
+          <li><code>ACCESS_COARSE_LOCATION</code> și <code>ACCESS_FINE_LOCATION</code> (opționale, doar prim-plan): găsirea clinicilor veterinare apropiate prin GPS exclusiv când pornești căutarea.</li>
+          <li><code>POST_NOTIFICATIONS</code> (opțională, Android 13+): notificări pentru vaccinuri, vizite, îngrijire și mementouri locale Tail Sitting.</li>
+          <li><code>SCHEDULE_EXACT_ALARM</code>: livrarea la timp a memento-urilor medicale și Tail Sitting programate (cu fallback automat).</li>
+          <li><code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>, <code>INTERNET</code>: restaurare notificări la repornire, vibrație și acces cloud/AI/căutare clinici.</li>
         </ul>
         <p><strong>Fără permisiuni extinse de galerie:</strong> selecția fotografiilor folosește exclusiv <em>Android Photo Picker</em>.</p>
       </section>
 
       <section class="card">
         <h2>4. Furnizori terți și Securitate</h2>
-        <p>ShareATail folosește exclusiv <strong>Google LLC / Firebase</strong> (Authentication, Firestore, AI Logic / Gemini API, App Check / Play Integrity / reCAPTCHA Enterprise) ca persoane împuternicite (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>), cu Clauze Contractuale Standard (SCC) pentru transferuri internaționale.</p>
+        <p>ShareATail folosește <strong>Google LLC / Firebase</strong> (Authentication, Firestore, AI Logic / Gemini API, App Check / Play Integrity / reCAPTCHA Enterprise) ca persoane împuternicite (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>). Exclusiv la căutarea prin GPS a veterinarilor apropiați, coordonatele temporare și raza (fără date de cont) sunt transmise către API-ul public <strong>OpenStreetMap / Overpass</strong> (<a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">osmfoundation.org/wiki/Privacy_Policy</a>), cu Clauze Contractuale Standard (SCC) pentru transferuri internaționale.</p>
         <ul>
           <li>Trafic exclusiv <strong>HTTPS/TLS</strong> (HTTP necriptat blocat).</li>
           <li>Backup automat necriptat dezactivat (<code>allowBackup=false</code>); cheia API personală este criptată cu Android Keystore.</li>
-          <li>Reguli de securitate Firestore <em>default-deny</em> izolate per UID sau grup de Familie pe bază de invitație.</li>
+          <li>Reguli de securitate Firestore <em>default-deny</em> izolate per UID, grup de Familie pe bază de invitație sau permis activ Tail Sitting (cu revocare imediată și control GDPR asupra telefonului în istoric).</li>
         </ul>
       </section>
 
